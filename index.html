@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetroPT-3 · Air Production Unit Telemetry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <!-- Sticky Frosted Command Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 2"></path>
+          <path d="M5.5 16.5A8 8 0 0 1 12 4"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">MetroPT-3</div>
+        <div class="brand-sub">APU Telemetry &amp; Health</div>
+      </div>
+    </div>
+
+    <nav class="nav-seg" aria-label="Dashboard views" id="navSeg">
+      <div class="nav-thumb" id="navThumb" aria-hidden="true"></div>
+      <button class="nav-btn is-active" data-view="overview" type="button">Overview</button>
+      <button class="nav-btn" data-view="telemetry" type="button">Telemetry</button>
+      <button class="nav-btn" data-view="incidents" type="button">
+        Incidents <span class="nav-badge" id="navIncidentBadge">—</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <label class="control-select-wrap" aria-label="Filter month">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <select id="monthSelect" class="control-select">
+          <option value="all">All 7 Months</option>
+        </select>
+        <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </label>
+
+      <button class="btn-ghost" id="resetFilterBtn" type="button" hidden>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        Reset
+      </button>
+
+      <button class="btn-icon" id="themeToggle" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Page Head + Scenario Presets -->
+    <div class="page-head">
+      <div>
+        <h1 class="page-title" id="pageTitle">Air Compressor Overview</h1>
+        <p class="page-subtitle">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="windowLabel" class="mono">2020-02-01 → 2020-09-01</span>
+          <span>·</span>
+          <span id="rowsLabel">1,516,948 readings · 0 missing</span>
+        </p>
+      </div>
+
+      <div class="scenario-bar" id="scenarioBar" aria-label="Inspect operating scenarios on 3D twin">
+        <span class="scenario-label">3D State</span>
+        <button class="chip is-active" data-scenario="window" type="button">
+          <span class="chip-dot" style="background: var(--accent)"></span>Window Avg
+        </button>
+        <button class="chip" data-scenario="2020-02-15" type="button">
+          <span class="chip-dot" style="background: var(--nominal)"></span>Healthy · Feb 15
+        </button>
+        <button class="chip" data-scenario="2020-06-06" type="button">
+          <span class="chip-dot" style="background: var(--amber)"></span>Air Leak · Jun 6
+        </button>
+        <button class="chip" data-scenario="2020-07-15" type="button">
+          <span class="chip-dot" style="background: var(--critical)"></span>Thermal Peak · Jul 15
+        </button>
+        <button class="chip" data-scenario="2020-08-10" type="button">
+          <span class="chip-dot" style="background: #8b5cf6"></span>Oil Drop · Aug 10
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════ VIEW 1: OVERVIEW ══════════════════ -->
+    <section class="view-panel is-active" id="view-overview" aria-label="Overview">
+      <!-- 6-Card KPI Strip -->
+      <div class="kpi-grid" id="kpiGrid">
+        <article class="kpi-card reveal" style="--i:0">
+          <div class="kpi-top">
+            <span class="kpi-label">Composite Health</span>
+            <span class="kpi-tag">INDEX</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpiHealth">—</span>
+            <span class="kpi-unit">/100</span>
+          </div>
+          <div class="kpi-foot">
+            <span id="kpiHealthSub">vs baseline</span>
+            <span class="delta-pill flat" id="kpiHealthDelta">—</span>
+          </div>
+        </article>
+
+        <article class="kpi-card reveal" style="--i:1">
+          <div class="kpi-top">
+            <span class="kpi-label">Panel Pressure</span>
+            <span class="kpi-tag">TP3</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpiTp3">—</span>
+            <span class="kpi-unit">bar</span>
+          </div>
+          <div class="kpi-foot">
+            <span id="kpiTp3Range">min — bar</span>
+            <span class="delta-pill flat" id="kpiTp3Delta">—</span>
+          </div>
+        </article>
+
+        <article class="kpi-card reveal" style="--i:2">
+          <div class="kpi-top">
+            <span class="kpi-label">Oil Temperature</span>
+            <span class="kpi-tag">THERMAL</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpiOil">—</span>
+            <span class="kpi-unit">°C</span>
+          </div>
+          <div class="kpi-foot">
+            <span id="kpiOilMax">peak — °C</span>
+            <span class="delta-pill flat" id="kpiOilDelta">—</span>
+          </div>
+        </article>
+
+        <article class="kpi-card reveal" style="--i:3">
+          <div class="kpi-top">
+            <span class="kpi-label">Load Duty Cycle</span>
+            <span class="kpi-tag">DV_EL</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpiLoad">—</span>
+            <span class="kpi-unit">%</span>
+          </div>
+          <div class="kpi-foot">
+            <span id="kpiStarts">— starts/day</span>
+            <span class="delta-pill flat" id="kpiLoadDelta">—</span>
+          </div>
+        </article>
+
+        <article class="kpi-card reveal" style="--i:4">
+          <div class="kpi-top">
+            <span class="kpi-label">DV Leak Exposure</span>
+            <span class="kpi-tag">&gt;0.5 bar</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpiDv">—</span>
+            <span class="kpi-unit">%</span>
+          </div>
+          <div class="kpi-foot">
+            <span id="kpiDvMax">max — bar</span>
+            <span class="delta-pill flat" id="kpiDvDelta">—</span>
+          </div>
+        </article>
+
+        <article class="kpi-card reveal" style="--i:5">
+          <div class="kpi-top">
+            <span class="kpi-label">Low Pressure Alerts</span>
+            <span class="kpi-tag">LPS</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpiLps">—</span>
+            <span class="kpi-unit">hits</span>
+          </div>
+          <div class="kpi-foot">
+            <span id="kpiLpsPct">—% of samples</span>
+            <span class="delta-pill flat" id="kpiMotor">avg — A</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Asymmetric Hero: Interactive 3D APU Twin + Health/Insights -->
+      <div class="hero-grid">
+        <article class="card twin-card reveal" style="--i:6">
+          <div class="twin-header">
+            <div>
+              <h2 class="card-title">Interactive 3D APU Digital Twin</h2>
+              <p class="card-sub">Driven by real sensor state · hover assemblies or scrub chart days</p>
+            </div>
+            <span class="kpi-tag" id="twinDateBadge">AGGREGATE</span>
+          </div>
+
+          <div class="twin-stage" id="twinStage">
+            <div class="twin-part-pill" id="twinPartPill">
+              <div class="twin-part-name" id="twinPartName">Assembly</div>
+              <div class="twin-part-val" id="twinPartVal">—</div>
+              <div class="twin-part-desc" id="twinPartDesc">—</div>
+            </div>
+
+            <div class="twin-hud-left">
+              <div class="twin-mode-pill">
+                <span class="status-dot" id="twinDot"></span>
+                <span id="twinStateText">Nominal Operation</span>
+              </div>
+              <div class="twin-hint">Drag to orbit · hover parts for sensor readings</div>
+            </div>
+
+            <div class="twin-hud-right">
+              <button class="btn-ghost" id="twinResetBtn" type="button" title="Reset 3D camera">Reset View</button>
+            </div>
+
+            <div class="twin-fallback" id="twinFallback">
+              WebGL preview unavailable in this browser. All 2D telemetry charts remain live.
+            </div>
+          </div>
+        </article>
+
+        <div class="side-stack">
+          <article class="card reveal" style="--i:7">
+            <div class="card-head" style="margin-bottom: 12px;">
+              <div>
+                <h2 class="card-title">Health Score Breakdown</h2>
+                <p class="card-sub">Penalty deductions across 5 diagnostic axes</p>
+              </div>
+            </div>
+            <div class="health-row">
+              <div class="health-ring-wrap">
+                <svg width="84" height="84" viewBox="0 0 84 84">
+                  <circle cx="42" cy="42" r="35" fill="none" stroke="var(--bg-subtle)" stroke-width="7"></circle>
+                  <circle id="healthArc" cx="42" cy="42" r="35" fill="none" stroke="var(--nominal)" stroke-width="7"
+                    stroke-linecap="round" stroke-dasharray="219.91" stroke-dashoffset="219.91"
+                    transform="rotate(-90 42 42)" style="transition: stroke-dashoffset 0.7s var(--ease-out), stroke 0.3s var(--ease-out);"></circle>
+                </svg>
+                <div class="health-ring-num">
+                  <strong id="ringScore">—</strong>
+                  <span>/ 100</span>
+                </div>
+              </div>
+              <div class="penalty-bars" id="penaltyBars"></div>
+            </div>
+          </article>
+
+          <article class="card reveal" style="--i:8; flex: 1; display: flex; flex-direction: column;">
+            <div class="card-head" style="margin-bottom: 10px;">
+              <div>
+                <h2 class="card-title">Key Analyst Findings</h2>
+                <p class="card-sub">Click any insight to inspect 1-min resolution telemetry</p>
+              </div>
+            </div>
+            <div class="insights-list" id="insightsList"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Primary Daily Time-Series Chart -->
+      <article class="card reveal" style="--i:9">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Daily Telemetry Trajectory</h2>
+            <p class="card-sub">Hover to preview day on the 3D twin · click any day to open 1-minute drill-down</p>
+          </div>
+          <div class="chart-controls" id="tsMetricTabs" role="tablist" aria-label="Time series metric">
+            <button class="mini-tab is-active" data-metric="pressure" type="button">Pressure (TP3/TP2)</button>
+            <button class="mini-tab" data-metric="oil" type="button">Oil Temp</button>
+            <button class="mini-tab" data-metric="dv" type="button">DV Leak</button>
+            <button class="mini-tab" data-metric="load" type="button">Load &amp; Current</button>
+            <button class="mini-tab" data-metric="health" type="button">Health Index</button>
+          </div>
+        </div>
+        <div class="canvas-box tall">
+          <canvas id="tsCanvas"></canvas>
+        </div>
+        <div class="legend-row" id="tsLegend"></div>
+      </article>
+
+      <!-- Monthly Comparison + Operating Regimes & Digital Signals -->
+      <div class="grid-asymm">
+        <article class="card reveal" style="--i:10">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Monthly Health &amp; Activity</h2>
+              <p class="card-sub">Click any month bar to cross-filter the dashboard</p>
+            </div>
+            <div class="chart-controls" id="monthlyMetricTabs">
+              <button class="mini-tab is-active" data-mmetric="health" type="button">Health</button>
+              <button class="mini-tab" data-mmetric="lps_cnt" type="button">LPS</button>
+              <button class="mini-tab" data-mmetric="load_pct" type="button">Load %</button>
+              <button class="mini-tab" data-mmetric="oil_mean" type="button">Oil °C</button>
+            </div>
+          </div>
+          <div class="month-bars" id="monthBars"></div>
+        </article>
+
+        <article class="card reveal" style="--i:11">
+          <div class="card-head" style="margin-bottom: 4px;">
+            <div>
+              <h2 class="card-title">Operating Regimes</h2>
+              <p class="card-sub">Classified from Motor_current &amp; DV_eletric</p>
+            </div>
+            <span class="kpi-tag" id="ampHoursTag">— Ah</span>
+          </div>
+          <div class="regime-bar" id="regimeBar"></div>
+          <div class="regime-list" id="regimeList"></div>
+        </article>
+      </div>
+
+      <article class="card reveal" style="--i:12; margin-top: var(--s-4);">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Digital Control &amp; Flag Signals</h2>
+            <p class="card-sub">Percentage of readings in active (1) state across selected window</p>
+          </div>
+          <span class="kpi-tag">8 SIGNALS</span>
+        </div>
+        <div class="signal-grid" id="signalGrid"></div>
+      </article>
+    </section>
+
+    <!-- ══════════════════ VIEW 2: TELEMETRY ══════════════════ -->
+    <section class="view-panel" id="view-telemetry" aria-label="Telemetry Analysis">
+      <div class="grid-2" style="margin-top: 0;">
+        <article class="card reveal" style="--i:0">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Analog Sensor Distribution</h2>
+              <p class="card-sub">40-bin histogram (P0.1–P99.9) with median &amp; percentile markers</p>
+            </div>
+            <select id="histSensorSelect" class="axis-select" aria-label="Select histogram sensor">
+              <option value="TP3">TP3 (bar)</option>
+              <option value="TP2">TP2 (bar)</option>
+              <option value="H1">H1 (bar)</option>
+              <option value="DV_pressure">DV_pressure (bar)</option>
+              <option value="Reservoirs">Reservoirs (bar)</option>
+              <option value="Oil_temperature">Oil_temperature (°C)</option>
+              <option value="Motor_current">Motor_current (A)</option>
+            </select>
+          </div>
+          <div class="canvas-box">
+            <canvas id="histCanvas"></canvas>
+          </div>
+          <div class="stat-strip" id="histStats"></div>
+        </article>
+
+        <article class="card reveal" style="--i:1">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Sensor Relationship Explorer</h2>
+              <p class="card-sub">Stratified 1,800-point cloud colored by operating condition</p>
+            </div>
+            <div class="axis-controls">
+              <select id="scatterX" class="axis-select" aria-label="X axis">
+                <option value="tp2" selected>X: TP2</option>
+                <option value="tp3">X: TP3</option>
+                <option value="h1">X: H1</option>
+                <option value="dv">X: DV_pressure</option>
+                <option value="oil">X: Oil_temp</option>
+                <option value="mc">X: Motor_A</option>
+              </select>
+              <select id="scatterY" class="axis-select" aria-label="Y axis">
+                <option value="h1" selected>Y: H1</option>
+                <option value="tp3">Y: TP3</option>
+                <option value="tp2">Y: TP2</option>
+                <option value="dv">Y: DV_pressure</option>
+                <option value="oil">Y: Oil_temp</option>
+                <option value="mc">Y: Motor_A</option>
+              </select>
+            </div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="scatterCanvas"></canvas>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>Nominal</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--amber)"></span>DV Leak (&gt;0.5 bar)</span>
+            <span class="legend-item"><span class="legend-dot" style="background: #f97316"></span>Thermal (&gt;75°C)</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--critical)"></span>LPS / Low TP3</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card reveal" style="--i:2">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">7×7 Analog Correlation Matrix</h2>
+              <p class="card-sub">Pearson correlation computed across all 1.52M samples</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="corrWrap"></div>
+        </article>
+
+        <article class="card reveal" style="--i:3">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">24-Hour Diurnal Profile</h2>
+              <p class="card-sub">Average load duty cycle, oil temperature &amp; LPS triggers by hour</p>
+            </div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="diurnalCanvas"></canvas>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>Load Duty (%)</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--amber)"></span>Oil Temp (°C)</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--critical)"></span>LPS Triggers</span>
+          </div>
+        </article>
+      </div>
+
+      <article class="card reveal" style="--i:4; margin-top: var(--s-4);">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Day-of-Week × Hour Operating Heatmap</h2>
+            <p class="card-sub">Temporal intensity across 7 days × 24 hours</p>
+          </div>
+          <div class="chart-controls" id="hmMetricTabs">
+            <button class="mini-tab is-active" data-hm="load_pct" type="button">Load %</button>
+            <button class="mini-tab" data-hm="oil_mean" type="button">Oil Temp</button>
+            <button class="mini-tab" data-hm="lps_cnt" type="button">LPS Hits</button>
+          </div>
+        </div>
+        <div class="canvas-box sm">
+          <canvas id="heatmapCanvas"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- ══════════════════ VIEW 3: INCIDENTS ══════════════════ -->
+    <section class="view-panel" id="view-incidents" aria-label="Incidents and Data Quality">
+      <div class="filter-toolbar">
+        <div class="sev-pills" id="sevFilterPills">
+          <button class="chip is-active" data-sev="all" type="button">All Severities</button>
+          <button class="chip" data-sev="critical" type="button"><span class="chip-dot" style="background: var(--critical)"></span>Critical</button>
+          <button class="chip" data-sev="warning" type="button"><span class="chip-dot" style="background: var(--amber)"></span>Warning</button>
+          <button class="chip" data-sev="info" type="button"><span class="chip-dot" style="background: var(--accent)"></span>Info</button>
+        </div>
+
+        <select id="catFilterSelect" class="axis-select" aria-label="Filter by incident category">
+          <option value="all">All Categories</option>
+        </select>
+      </div>
+
+      <article class="card reveal" style="--i:0">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Detected Anomaly Episodes</h2>
+            <p class="card-sub" id="eventsCountLabel">Click any episode to open the 1-minute resolution inspector</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Severity</th>
+                <th>Category</th>
+                <th>Start</th>
+                <th>Duration</th>
+                <th>Peak Metric</th>
+                <th>Summary</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card reveal" style="--i:1; margin-top: var(--s-4);">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Dataset Quality &amp; Recording Gaps</h2>
+            <p class="card-sub">Audit metrics derived directly from MetroPT3(AirCompressor).csv</p>
+          </div>
+        </div>
+        <div class="dq-grid" id="dqGrid"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Gap Start</th>
+                <th>Gap End</th>
+                <th>Duration (hrs)</th>
+              </tr>
+            </thead>
+            <tbody id="gapsTbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer-note">
+      <span>Source: <span class="mono">MetroPT3(AirCompressor).csv</span> · FastAPI + Vanilla JS + Three.js</span>
+      <span>Health index formula: 100 − (Pressure + Air Leak + Thermal + Duty Saturation + Oil Level Signal penalties)</span>
+    </footer>
+  </main>
+
+  <!-- Floating Tooltip -->
+  <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+  <!-- Slide-Over 1-Minute Resolution Inspector Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="inspectorDrawer" aria-label="1-minute telemetry drill-down" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="sev-badge info" id="drawerBadge" style="margin-bottom: 6px;">1-MIN DRILL-DOWN</div>
+        <h2 class="card-title" style="font-size: 18px;" id="drawerTitle">Episode Inspector</h2>
+        <p class="card-sub mono" id="drawerWindow">—</p>
+      </div>
+      <button class="btn-icon" id="drawerClose" type="button" aria-label="Close inspector">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-stats" id="drawerStats"></div>
+      <p style="margin: 0; font-size: 13px; color: var(--ink-2);" id="drawerSummary"></p>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size: 13px;">Pressure &amp; Air Dryer Drop (bar)</strong>
+          <span class="mono" style="font-size: 11px; color: var(--ink-3);" id="drawerPtsInfo">—</span>
+        </div>
+        <div class="canvas-box sm">
+          <canvas id="drillPressureCanvas"></canvas>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>TP3</span>
+          <span class="legend-item"><span class="legend-dot" style="background: #6366f1"></span>TP2</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--amber)"></span>DV_pressure</span>
+        </div>
+      </div>
+
+      <div>
+        <strong style="font-size: 13px; display:block; margin-bottom:8px;">Oil Temperature (°C) &amp; Motor Current (A)</strong>
+        <div class="canvas-box sm">
+          <canvas id="drillThermalCanvas"></canvas>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-dot" style="background: var(--amber)"></span>Oil Temp (°C)</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--nominal)"></span>Motor Current (A)</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--critical)"></span>LPS Trigger</span>
+        </div>
+      </div>
+
+      <button class="btn-ghost" id="drawerSyncTwinBtn" type="button" style="width: fit-content;">
+        Load this window into 3D APU Twin
+      </button>
+    </div>
+  </aside>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
